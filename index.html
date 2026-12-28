@@ -72,6 +72,27 @@ dl{display:flex;gap:32px;margin:0}dt{font-size:13px}dd{margin:0;font:700 34px Os
 #fim{text-align:center;border-top:10px solid #f2c12e;background:#0f5b3a}
 #fim.derrota{border-color:#111;background:#8c2432}
 #fim h2{font:700 54px/1.3 Oswald,sans-serif;text-transform:uppercase}
+/* estilo súmula no restante da jornada, exceto no Campo Minado */
+dialog,#tela{color-scheme:light;background:#efe9da;color:#17201c;border-top:10px solid #f2c12e;accent-color:#0f5b3a}
+dialog{border-radius:0}
+dialog h2,#fim h2{font-family:Oswald,sans-serif;text-transform:uppercase;color:#0f5b3a;border-bottom:3px solid #17201c}
+fieldset{border:0;border-top:1px solid #17201c;border-radius:0;padding:4px 0}legend{font:500 17px Oswald,sans-serif;text-transform:uppercase;padding-right:8px}
+dialog form button,#novo{background:none;color:#17201c;border:2px solid #17201c;border-radius:0;font-weight:700}
+dialog form .ir{background:#0f5b3a;border-color:#0f5b3a;color:#fff}
+#fim,#fim.derrota{background:#efe9da;border-color:#f2c12e}#fim.derrota h2{color:#8c2432}
+#tela{padding:0 12px 16px}#jogo{border-radius:0}
+#tela header{background:none;padding:18px 4px 24px;border-bottom:3px solid #17201c}
+#nome{font-family:Oswald,sans-serif;text-transform:uppercase;color:#0f5b3a}
+#coringa{background:none;border:2px solid #17201c;border-radius:0;font-weight:700}
+#pular{font-family:Oswald,sans-serif}
+#barra{background:#0f5b3a;height:8px}
+#grade{gap:1px;background:#17201c;border-bottom:1px solid #17201c}
+#grade .casa{background:#efe9da;color:#17201c}
+#grade .casa:nth-child(8n+2),#grade .casa:nth-child(8n+4),#grade .casa:nth-child(8n+5),#grade .casa:nth-child(8n+7){background:#e3ddc9}
+#grade .casa b{border-radius:0;font-family:Oswald,sans-serif}
+#grade .casa.ok b{background:#0f5b3a;color:#fff}
+#grade .casa.erro b{background:#8c2432;color:#fff}
+#tela footer{border-top:1px solid #17201c;padding-top:10px;opacity:.8}
 </style>
 </head>
 <body>
@@ -125,7 +146,7 @@ dl{display:flex;gap:32px;margin:0}dt{font-size:13px}dd{margin:0;font:700 34px Os
 <div id="campo" hidden>
 <div class="painel">
 <div class="cab"><h2 id="tema"></h2><div id="info" role="status"></div>
-<div class="placar"><span class="led" id="minas" title="Respostas certas"></span><button id="detonar">DETONAR</button><span class="led" id="marcados" title="Marcados"></span></div></div>
+<div class="placar"><span class="led" id="minas" title="Faltam marcar" aria-label="Faltam marcar"></span><button id="detonar">DETONAR</button><span class="led" id="marcados" title="Marcados"></span></div></div>
 <div id="minas-grade"></div>
 </div>
 <div class="acoes"><button id="outro">Novo campo</button><button id="voltar">Menu</button></div>
@@ -210,14 +231,14 @@ const resto=mix(J.filter(p=>!serve(p)&&!quase.includes(p))).slice(0,8-quase.leng
 const lista=mix([...certos,...quase,...resto]);
 const titulo=`${frase(par[0])} e ${frase(par[1])}`;$('tema').textContent=titulo[0].toUpperCase()+titulo.slice(1);
 $('info').textContent='Marque todas as respostas certas e clique em Detonar';
-$('minas').textContent='??';$('marcados').textContent='00';$('detonar').disabled=false;$('detonar').textContent='DETONAR';
+$('minas').textContent='08';$('marcados').textContent='00';$('detonar').disabled=false;$('detonar').textContent='DETONAR';
 $('minas-grade').replaceChildren(...lista.map(p=>{const b=document.createElement('button');b.className='mina';b.textContent=p.n;b.jogador=p;b.setAttribute('aria-pressed','false');
-b.onclick=()=>{b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');$('marcados').textContent=String(document.querySelectorAll('.mina[aria-pressed=true]').length).padStart(2,'0')};return b}))}
+b.onclick=()=>{b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');const n=document.querySelectorAll('.mina[aria-pressed=true]').length,f=8-n;$('marcados').textContent=String(n).padStart(2,'0');$('minas').textContent=f<0?String(f):String(f).padStart(2,'0')};return b}))}
 $('detonar').onclick=()=>{let ok=0,faltou=0,erro=0;
 document.querySelectorAll('.mina').forEach(b=>{const certo=certos.includes(b.jogador),marcou=b.getAttribute('aria-pressed')==='true';
 const [cls,icone]=certo?(marcou?(ok++,['certo','😎']):(faltou++,['perdido','💣'])):(marcou?(erro++,['errado','💥']):['','']);
 if(cls)b.classList.add(cls);b.disabled=true;const s=document.createElement('small');s.textContent=`${icone} ${b.jogador.p}`;b.append(s)});
-$('minas').textContent='08';$('detonar').disabled=true;$('detonar').textContent=ok===8&&!erro?'😎':'😵';
+$('detonar').disabled=true;$('detonar').textContent=ok===8&&!erro?'😎':'😵';
 $('info').textContent=`${ok} certos · ${faltou} faltaram · ${erro} errados`;
 const resumo=$('info').textContent;setTimeout(()=>encerrar('minado',ok===8&&!erro,resumo),1200)};
 $('abrir-minado').onclick=()=>$('pop-minado').showModal();

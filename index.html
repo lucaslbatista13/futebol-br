@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Jogos do Futebol Brasileiro</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#086d75">
+<link rel="icon" href="icon-192.png">
+<meta name="claude:search" content="Dois jogos sobre futebol brasileiro: um bingo 4x4, em que cada jogador vai para uma categoria, e um campo minado, em que se marcam os jogadores que atendem a dois temas e se clica em Detonar.">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@500;700&family=Jersey+10&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:#1b1b1b;color:#fff;font:500 15px Jost,Futura,sans-serif}
+main{max-width:600px;margin:auto;padding:16px 8px}
+button{font:inherit;cursor:pointer;border:0;color:inherit}
+button:focus-visible{outline:3px solid #fff;outline-offset:-3px}
+#inicio{text-align:center}
+#inicio button{display:block;width:100%;margin:12px 0;padding:18px;border-radius:12px;background:#086d75;font-size:20px}
+#jogo{border-radius:12px;overflow:hidden}
+header{background:#086d75;display:flex;justify-content:space-between;gap:10px;padding:20px 24px 22px;position:relative;min-height:150px}
+#nome{font-size:clamp(24px,7vw,40px);font-weight:700;line-height:1.15}
+#periodo{font-size:14px;font-weight:500;opacity:.8;margin-left:8px;white-space:nowrap}
+#coringa{margin-top:10px;background:#a9334a;border-radius:4px;padding:6px 12px;text-transform:uppercase;font-size:13px}
+.dir{text-align:right;flex:none}
+#pular{background:none;font-size:20px;padding:4px 0}
+#resta{opacity:.55;text-transform:uppercase;margin-top:8px;font-size:14px}
+button:disabled{opacity:.35;cursor:default}
+#barra{position:absolute;right:0;bottom:0;height:12px;width:0;background:#d9ff5a}
+#grade{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(124px,auto)}
+.casa{background:#a3a3a3;color:#141414;padding:4px;display:flex}
+.casa:nth-child(8n+2),.casa:nth-child(8n+4),.casa:nth-child(8n+5),.casa:nth-child(8n+7){background:#b6b6b6}
+.casa b{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border-radius:10px;font-weight:500;line-height:1.1;font-size:clamp(12px,3.4vw,15px);padding:4px 1px;overflow-wrap:anywhere}
+.casa svg{width:44px;height:44px}.casa i{font:normal 34px/44px sans-serif}
+.casa.ok{opacity:1}.casa.ok b{background:#d9ff5a;font-weight:700}
+.casa.erro b{background:#a9334a;color:#fff}
+#msg{min-height:44px;text-align:center;font-size:16px}
+#novo{display:block;margin:auto;background:#333;border-radius:8px;padding:8px 16px}
+footer{opacity:.6;text-align:center;font-size:13px;margin-top:12px}
+#campo{font:400 20px 'Jersey 10',monospace;color:#111;text-align:center}
+.painel{background:#919191;padding:10px;border:5px solid;border-color:#b5b5b5 #555 #555 #b5b5b5}
+.cab{background:#aaa;padding:12px;margin-bottom:10px;border:4px solid;border-color:#555 #ccc #ccc #555}
+#tema{margin:0 0 4px;font-weight:400;font-size:clamp(24px,6vw,36px);line-height:1.1}
+.placar{display:flex;justify-content:space-between;align-items:center;margin-top:12px}
+.led{background:#160404;color:#ff3b30;font-size:40px;line-height:1;padding:4px 8px;min-width:58px}
+#detonar{background:#ab2e27;color:#fff;font-size:26px;padding:8px 22px;border:4px solid;border-color:#e58780 #6d1a15 #6d1a15 #e58780}
+#minas-grade{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.mina{background:#c0c0c0;color:#111;min-height:100px;padding:4px;border:5px solid;border-color:#fff #7d7d7d #7d7d7d #fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:clamp(16px,4.4vw,22px);line-height:1;text-transform:uppercase;overflow-wrap:anywhere}
+.mina[aria-pressed=true]{background:#aaa;border-color:#555 #ddd #ddd #555;box-shadow:inset 0 0 0 4px #d9ff5a}
+.mina:disabled{opacity:1;cursor:default}.mina small{font-size:16px;text-transform:none}
+.mina.certo{color:#1f6314}.mina.perdido,.mina.errado{color:#a8201a}.mina.errado{background:#f1b5b1}
+.acoes{display:flex;gap:10px;justify-content:center;margin-top:12px}.acoes button{background:#333;border-radius:8px;padding:8px 16px}
+dialog{width:min(440px,92vw);max-height:90vh;border:0;border-radius:12px;background:#086d75;color:#fff;padding:20px;font-size:17px}
+dialog::backdrop{background:#000a}
+dialog h2{margin:0 0 8px;font-size:22px}dialog ul{padding-left:20px}dialog li{margin-bottom:6px}
+fieldset{border:1px solid #ffffff66;border-radius:8px;margin:0 0 10px}fieldset label{display:block;padding:6px 0}
+dialog form{display:flex;justify-content:space-between;margin-top:12px}
+dialog form button{background:#0004;border-radius:8px;padding:10px 20px}dialog form .ir{background:#d9ff5a;color:#111;font-weight:700}
+</style>
+</head>
+<body>
+<main>
+<div id="inicio">
+<h1>Futebol Brasileiro</h1>
+<p>Qual jogo você quer jogar?</p>
+<button id="abrir-bingo">⚽ Bingo</button>
+<button id="abrir-minado">💣 Campo Minado</button>
+</div>
+<dialog id="pop-bingo" aria-labelledby="t-bingo">
+<h2 id="t-bingo">Como jogar o Bingo</h2>
+<ul><li>Coloque cada jogador em uma casa que combine com ele, até completar as 16.</li>
+<li>Errou? Você também perde o próximo jogador.</li>
+<li>O coringa marca todas as casas válidas. Se não houver nenhuma, você o perde.</li></ul>
+<fieldset><legend>Dificuldade</legend>
+<label><input type="radio" name="modo" id="facil" checked> Fácil: a lista se adapta para você completar</label>
+<label><input type="radio" name="modo"> Normal: lista fixa, sem adaptação</label></fieldset>
+<fieldset><legend>Tempo</legend>
+<label><input type="radio" name="tempo" id="com-tempo" checked> 10 segundos por jogador</label>
+<label><input type="radio" name="tempo"> Sem cronômetro</label></fieldset>
+<form method="dialog"><button>Voltar</button><button type="button" class="ir" id="ir-bingo">Começar</button></form>
+</dialog>
+<dialog id="pop-minado" aria-labelledby="t-minado">
+<h2 id="t-minado">Como jogar o Campo Minado</h2>
+<ul><li>O jogo sorteia dois temas. Só vale o jogador que atende aos dois.</li>
+<li>Dos 16 jogadores do campo, 8 são respostas certas.</li>
+<li>Marque todos que achar certos e clique em Detonar para ver acertos e erros.</li></ul>
+<form method="dialog"><button>Voltar</button><button type="button" class="ir" id="ir-minado">Começar</button></form>
+</dialog>
+<div id="tela">
+<div id="jogo">
+<header>
+<div><div aria-live="polite"><span id="nome"></span><span id="periodo"></span></div><button id="coringa">Coringa</button></div>
+<div class="dir"><button id="pular">PULAR ⏭</button><div id="resta"></div></div>
+<div id="barra"></div>
+</header>
+<div id="grade"></div>
+</div>
+<p id="msg" role="status"></p>
+<button id="novo">Menu</button>
+<footer>Vale a carreira profissional inteira. “Jogou com” e “treinado por” incluem clube e seleção. Usar o coringa sem casa válida faz você perdê-lo.</footer>
+</div>
+<div id="campo" hidden>
+<div class="painel">
+<div class="cab"><h2 id="tema"></h2><div id="info" role="status"></div>
+<div class="placar"><span class="led" id="minas" title="Respostas certas"></span><button id="detonar">DETONAR</button><span class="led" id="marcados" title="Marcados"></span></div></div>
+<div id="minas-grade"></div>
+</div>
+<div class="acoes"><button id="outro">Novo campo</button><button id="voltar">Menu</button></div>
+</div>
+</main>
+<script>
+const C={
+FLA:['Flamengo','#c8102e','#111','h'],PAL:['Palmeiras','#046a38','#046a38'],COR:['Corinthians','#fff','#fff'],
+SAO:['São Paulo','#fff','#d0021b','f'],SAN:['Santos','#fff','#fff'],VAS:['Vasco','#111','#fff','d'],
+FLU:['Fluminense','#7a1033','#00613c','v'],BOT:['Botafogo','#111','#fff','v'],GRE:['Grêmio','#1b90d0','#111','v'],
+INT:['Internacional','#d0021b','#d0021b'],CRU:['Cruzeiro','#1746a2','#1746a2'],CAM:['Atlético-MG','#fff','#111','v'],
+BAR:['Barcelona','#a50044','#004d98','v'],RMA:['Real Madrid','#fff','#c9a227','f'],MIL:['Milan','#d0021b','#111','v'],
+COPA:['Campeão da Copa do Mundo','🏆'],LIB:['Campeão da Libertadores','🌎'],UCL:['Campeão da Champions','⭐'],
+PSG:['PSG','#0a2a5e','#d0021b','v'],ITM:['Inter de Milão','#0057b8','#111','v'],
+BR:['Campeão Brasileiro','🏆'],SP:['Campeão Paulista','🥇'],RJ:['Campeão Carioca','🏅'],
+TELE:['Treinado por Telê Santana','📋'],FEL:['Treinado por Felipão','🧔'],MUR:['Treinado por Muricy Ramalho','⏱️'],
+LUX:['Treinado por Luxemburgo','👔'],GOL:['Goleiro','🧤'],ZAG:['Zagueiro','🛡️'],LAT:['Lateral','↔️'],MEI:['Meia / Volante','🎯'],ATA:['Atacante','⚽'],
+CDB:['Campeão da Copa do Brasil','🇧🇷'],MSG:['Jogou com Messi','🐐'],CR7:['Jogou com Cristiano Ronaldo','7️⃣'],
+ROM:['Roma','#8e1f2f','#8e1f2f'],BAY:['Bayern de Munique','#dc052d','#dc052d'],CHE:['Chelsea','#034694','#034694'],MCI:['Manchester City','#6cabdd','#6cabdd'],BEN:['Benfica','#e30613','#e30613'],POR:['Porto','#fff','#00428c','v'],ARS:['Arsenal','#ef0107','#ef0107'],ATM:['Atlético de Madrid','#fff','#cb3524','v'],
+BOLA:['Bola de Ouro','🟡'],PELE:['Jogou com Pelé','👑'],R9:['Jogou com Ronaldo Fenômeno','9️⃣'],NEY:['Jogou com Neymar','🤝']};
+const J=[{"n":"Pelé","t":["ATA","BR","COPA","LIB","SAN","SP"],"p":"1956–1977"},{"n":"Garrincha","t":["ATA","BOT","COPA","COR","FLA","PELE","RJ"],"p":"1953–1972"},{"n":"Carlos Alberto Torres","t":["ATA","BOT","BR","COPA","FLA","FLU","PELE","RJ","SAN","SP"],"p":"1963–1982"},{"n":"Jairzinho","t":["ATA","BOT","BR","COPA","CRU","LIB","PELE","RJ"],"p":"1959–1982"},{"n":"Rivellino","t":["COPA","COR","FLU","MEI","PELE","RJ"],"p":"1965–1981"},{"n":"Tostão","t":["ATA","BR","COPA","CRU","PELE","VAS"],"p":"1962–1973"},{"n":"Gérson","t":["BOT","BR","COPA","FLA","FLU","MEI","PELE","RJ","SAO","SP"],"p":"1959–1974"},{"n":"Zico","t":["BR","FLA","LIB","MEI","PELE","RJ","TELE"],"p":"1971–1994"},{"n":"Falcão","t":["BR","INT","MEI","ROM","SAO","SP","TELE"],"p":"1973–1986"},{"n":"Roberto Dinamite","t":["ATA","BAR","BR","RJ","TELE","VAS"],"p":"1971–1992"},{"n":"Renato Gaúcho","t":["ATA","BOT","BR","CAM","CDB","CRU","FLA","FLU","GRE","LIB","RJ","ROM","TELE"],"p":"1980–1999"},{"n":"Romário","t":["ATA","BAR","BR","COPA","FLA","FLU","LUX","R9","RJ","VAS"],"p":"1985–2008"},{"n":"Ronaldo Fenômeno","t":["ATA","BAR","BOLA","CDB","COPA","COR","CRU","FEL","ITM","LUX","MIL","NEY","RMA","SP"],"p":"1993–2011"},{"n":"Rivaldo","t":["BAR","BOLA","BR","COPA","COR","CRU","FEL","LUX","MEI","MIL","PAL","R9","SAO","SP","UCL"],"p":"1989–2015"},{"n":"Ronaldinho Gaúcho","t":["ATA","BAR","BOLA","CAM","COPA","FEL","FLA","FLU","GRE","LIB","LUX","MIL","MSG","NEY","PSG","R9","RJ","UCL"],"p":"1998–2015"},{"n":"Kaká","t":["BOLA","COPA","CR7","FEL","MEI","MIL","MUR","NEY","R9","RMA","SAO","UCL"],"p":"2001–2017"},{"n":"Neymar","t":["ATA","BAR","CDB","FEL","LIB","LUX","MSG","MUR","PSG","R9","SAN","SP","UCL"],"p":"2009–atual"},{"n":"Cafu","t":["BR","COPA","FEL","LAT","LIB","LUX","MIL","PAL","R9","ROM","SAO","SP","TELE","UCL"],"p":"1989–2008"},{"n":"Marcos","t":["BR","CDB","COPA","FEL","GOL","LIB","LUX","PAL","R9","SP"],"p":"1992–2012"},{"n":"Rogério Ceni","t":["BR","COPA","FEL","GOL","LIB","LUX","MUR","R9","SAO","SP","TELE"],"p":"1990–2015"},{"n":"Dida","t":["BR","CDB","COPA","COR","CRU","FEL","GOL","GRE","INT","LIB","LUX","MIL","R9","UCL"],"p":"1992–2015"},{"n":"Lúcio","t":["BAY","COPA","FEL","INT","ITM","LUX","NEY","PAL","R9","SAO","UCL","ZAG"],"p":"1997–2020"},{"n":"Juninho Pernambucano","t":["BR","LIB","MEI","R9","RJ","VAS"],"p":"1993–2013"},{"n":"Adriano Imperador","t":["ATA","BR","COR","FLA","ITM","MUR","R9","RJ","ROM","SAO"],"p":"2000–2016"},{"n":"Robinho","t":["ATA","BR","CAM","CDB","LUX","MCI","MIL","NEY","R9","RMA","SAN","SP"],"p":"2002–2022"},{"n":"Fred","t":["ATA","BR","CAM","CDB","CRU","FEL","FLU","MUR","NEY","R9","RJ"],"p":"2003–2022"},{"n":"Alexandre Pato","t":["ATA","CDB","CHE","COR","INT","MIL","MUR","NEY","R9","SAO","SP"],"p":"2006–2023"},{"n":"Thiago Silva","t":["CDB","CHE","FEL","FLU","MIL","NEY","PSG","UCL","ZAG"],"p":"2002–atual"},{"n":"Marcelo","t":["CR7","FEL","FLU","LAT","LIB","NEY","RJ","RMA","UCL"],"p":"2005–2025"},{"n":"Casemiro","t":["CR7","MEI","NEY","POR","RMA","SAO","UCL"],"p":"2010–atual"},{"n":"Gabigol","t":["ATA","BR","CDB","CRU","FLA","ITM","LIB","NEY","RJ","SAN","SP"],"p":"2013–atual"},{"n":"Sócrates","t":["COR","FLA","MEI","RJ","SAN","SP","TELE"],"p":"1974–1989"},{"n":"Casagrande","t":["ATA","COR","FLA","POR","SAO","SP","TELE"],"p":"1980–1996"},{"n":"Raí","t":["BOT","BR","COPA","LIB","MEI","PSG","SAO","SP","TELE"],"p":"1984–2000"},{"n":"Júnior","t":["BR","CDB","FLA","LAT","LIB","LUX","RJ","TELE"],"p":"1974–1999"},{"n":"Bebeto","t":["ATA","BOT","BR","COPA","CRU","FLA","R9","RJ","TELE","VAS"],"p":"1983–2002"},{"n":"Edmundo","t":["ATA","BR","COR","CRU","FLA","FLU","LUX","PAL","R9","RJ","SAN","SP","VAS"],"p":"1992–2008"},{"n":"Paulo Henrique Ganso","t":["CDB","FLU","LIB","LUX","MEI","MUR","NEY","RJ","SAN","SAO","SP"],"p":"2008–atual"},{"n":"Denílson","t":["ATA","COPA","FEL","PAL","R9","SAO","SP","TELE"],"p":"1994–2010"},{"n":"Taffarel","t":["CAM","COPA","GOL","INT","R9"],"p":"1985–2003"},{"n":"Lucas Moura","t":["ATA","CDB","FEL","NEY","PSG","SAO"],"p":"2010–atual"},{"n":"Paulinho","t":["BAR","BR","COR","FEL","LIB","MEI","MSG","NEY","SP"],"p":"2006–2024"},{"n":"Jô","t":["ATA","BR","CAM","CDB","COR","FEL","INT","LIB","MCI","NEY","SP"],"p":"2003–2023"},{"n":"Careca","t":["ATA","BR","SAN","SAO","SP","TELE"],"p":"1978–1999"},{"n":"Nilton Santos","t":["BOT","COPA","LAT","PELE","RJ"],"p":"1948–1964"},{"n":"Didi","t":["BOT","COPA","FLU","MEI","PELE","RJ","RMA","SAO"],"p":"1947–1966"},{"n":"Zagallo","t":["ATA","BOT","COPA","FLA","PELE","RJ"],"p":"1948–1965"},{"n":"Vavá","t":["ATA","ATM","COPA","PAL","PELE","RJ","SP","VAS"],"p":"1949–1969"},{"n":"Gilmar","t":["BR","COPA","COR","GOL","LIB","PELE","SAN","SP"],"p":"1951–1969"},{"n":"Zito","t":["BR","COPA","LIB","MEI","PELE","SAN","SP"],"p":"1951–1967"},{"n":"Pepe","t":["ATA","BR","COPA","LIB","PELE","SAN","SP"],"p":"1954–1969"},{"n":"Coutinho","t":["ATA","BR","COPA","LIB","PELE","SAN","SP"],"p":"1958–1971"},{"n":"Djalma Santos","t":["BR","COPA","LAT","PAL","PELE","SP"],"p":"1948–1971"},{"n":"Cássio","t":["BR","COR","CRU","GOL","GRE","LIB","NEY","SP"],"p":"2006–atual"},{"n":"Leônidas","t":["ATA","BOT","FLA","RJ","SAO","SP","VAS"],"p":"1929–1950"},{"n":"Zizinho","t":["FLA","MEI","RJ","SAO","SP"],"p":"1939–1962"},{"n":"Ademir","t":["ATA","FLU","RJ","VAS"],"p":"1939–1957"},{"n":"Roberto Carlos","t":["BR","COPA","COR","FEL","ITM","LAT","LUX","PAL","R9","RMA","SP","UCL"],"p":"1991–2015"},{"n":"Toninho Cerezo","t":["CAM","CRU","LIB","MEI","ROM","SAO","TELE"],"p":"1972–1998"},{"n":"Ademir da Guia","t":["BR","MEI","PAL","PELE","SP"],"p":"1960–1977"},{"n":"Reinaldo","t":["ATA","CAM","CRU","PAL","PSG","TELE"],"p":"1973–1996"},{"n":"Dunga","t":["COPA","INT","MEI","R9"],"p":"1983–2000"},{"n":"Aldair","t":["BEN","COPA","FLA","R9","RJ","ROM","ZAG"],"p":"1985–2004"},{"n":"Dirceu Lopes","t":["BR","CRU","FLU","MEI","PELE"],"p":"1963–1981"},{"n":"Paulo Cézar Caju","t":["ATA","BOT","COPA","FLA","FLU","GRE","PELE","RJ"],"p":"1967–1983"},{"n":"Bellini","t":["COPA","PELE","RJ","SAO","VAS","ZAG"],"p":"1952–1969"},{"n":"Mauro Silva","t":["COPA","MEI","R9"],"p":"1988–2005"},{"n":"Müller","t":["ATA","ATM","BR","COPA","COR","CRU","LIB","LUX","R9","SAN","SAO","SP","TELE"],"p":"1984–2004"},{"n":"Barbosa","t":["GOL","RJ","VAS"],"p":"1940–1962"},{"n":"Éder","t":["ATA","CAM","GRE","INT","TELE"],"p":"1975–1997"},{"n":"Heleno","t":["ATA","BOT","RJ","VAS"],"p":"1934–1951"},{"n":"Nelinho","t":["CAM","CRU","GRE","LAT","LIB"],"p":"1969–1987"},{"n":"Amarildo","t":["ATA","BOT","COPA","MIL","PELE","RJ","ROM","VAS"],"p":"1956–1972"},{"n":"Tesourinha","t":["ATA","GRE","INT","VAS"],"p":"1939–1957"},{"n":"Jorginho","t":["BAY","BR","COPA","FLA","LAT","R9","VAS"],"p":"1984–2003"},{"n":"Djalminha","t":["BR","CDB","FLA","LUX","MEI","PAL","R9","RJ","SP"],"p":"1989–2004"},{"n":"Marcelinho Carioca","t":["BR","CDB","COR","FLA","LUX","MEI","RJ","SAN","SP","VAS"],"p":"1994–2010"},{"n":"Zinho","t":["BR","CDB","COPA","CRU","FLA","GRE","LUX","MEI","PAL","R9","RJ","SP","TELE"],"p":"1986–2007"},{"n":"Luís Pereira","t":["ATM","BR","FLA","PAL","SP","ZAG"],"p":"1967–1985"},{"n":"Mauro Galvão","t":["BOT","BR","CDB","GRE","INT","LIB","RJ","VAS","ZAG"],"p":"1979–2002"},{"n":"Émerson","t":["CDB","FEL","GRE","LUX","MEI","MIL","NEY","R9","RMA","ROM","SAN"],"p":"1994–2009"},{"n":"Leandro","t":["BR","FLA","LAT","LIB","RJ","TELE"],"p":"1978–1990"},{"n":"Branco","t":["BR","COPA","COR","FLA","FLU","GRE","INT","LAT","LUX","POR","R9","RJ","TELE"],"p":"1981–1998"},{"n":"Mauro","t":["BR","COPA","LIB","PELE","SAN","SAO","SP","ZAG"],"p":"1952–1965"},{"n":"Edílson","t":["ATA","BEN","BR","COPA","COR","CRU","FEL","FLA","LUX","PAL","R9","RJ","SP","VAS"],"p":"1990–2010"},{"n":"César Sampaio","t":["BR","COR","FEL","LIB","LUX","MEI","PAL","R9","SAN","SAO","SP"],"p":"1986–2004"},{"n":"Manga","t":["BOT","GOL","INT","RJ"],"p":"1955–1976"},{"n":"Luizão","t":["ATA","BOT","BR","CDB","COPA","COR","FEL","LIB","LUX","PAL","R9","SAO","SP"],"p":"1993–2007"},{"n":"Daniel Alves","t":["BAR","LAT","MSG","NEY","PSG","SAO","UCL"],"p":"2001–2023"},{"n":"Paulo Isidoro","t":["CAM","GRE","MEI","PAL","SAN","SP","TELE"],"p":"1975–1992"},{"n":"Zé Roberto","t":["BAY","BR","CDB","FLA","GRE","LUX","MEI","PAL","R9","RMA","SAN"],"p":"1994–2017"},{"n":"Ricardo Rocha","t":["COPA","FLA","RMA","SAN","SAO","SP","VAS","ZAG"],"p":"1983–2001"},{"n":"Gilberto Silva","t":["ARS","CAM","COPA","FEL","GRE","MEI","R9"],"p":"1997–2013"},{"n":"Serginho Chulapa","t":["ATA","BR","COR","SAN","SAO","SP","TELE"],"p":"1973–1993"},{"n":"Valdomiro","t":["ATA","BR","INT","SAO"],"p":"1966–1982"},{"n":"Bauer","t":["BOT","MEI","SAO","SP"],"p":"1938–1954"},{"n":"Ricardo Gomes","t":["BEN","FLA","FLU","PSG","RJ","ZAG"],"p":"1982–1996"},{"n":"Piazza","t":["BR","COPA","CRU","LIB","MEI","PELE"],"p":"1963–1979"},{"n":"Mário Sérgio","t":["ATA","BOT","BR","FLU","GRE","INT","PAL","SAO"],"p":"1969–1987"},{"n":"Júlio César","t":["BEN","FLA","GOL","ITM","NEY","RJ"],"p":"1997–2018"},{"n":"Hulk","t":["ATA","BR","CAM","CDB","FEL","NEY","POR"],"p":"2004–atual"},{"n":"Fernandinho","t":["FEL","MCI","MEI","NEY"],"p":"2002–2024"},{"n":"Oscar","t":["CHE","FEL","INT","MEI","NEY","SAO"],"p":"2008–atual"},{"n":"Danilo","t":["COR","MEI","SAN","SAO"],"p":"1977–1987"},{"n":"Ricardo Oliveira","t":["ATA","CAM","MIL","NEY","SAN","SAO","SP"],"p":"1999–2020"},{"n":"David Luiz","t":["ARS","BEN","CDB","CHE","FEL","FLA","NEY","PSG","UCL","ZAG"],"p":"2006–atual"},{"n":"Filipe Luís","t":["ATM","BR","CDB","CHE","FEL","FLA","LAT","LIB","NEY","RJ"],"p":"2003–2019"},{"n":"Rafinha","t":["BAY","BR","CDB","FLA","GRE","LAT","LIB","NEY","RJ","SAO","UCL"],"p":"2005–2024"},{"n":"Marcos Assunção","t":["CDB","FEL","FLA","LUX","MEI","PAL","ROM","SAN"],"p":"1996–2016"},{"n":"Vinícius Júnior","t":["ATA","FLA","NEY","RMA","UCL"],"p":"2017–atual"},{"n":"Rodrygo","t":["ATA","NEY","RMA","SAN","UCL"],"p":"2017–atual"},{"n":"Endrick","t":["ATA","BR","NEY","PAL","RMA","SP"],"p":"2022–atual"},{"n":"Gabriel Jesus","t":["ARS","ATA","BAR","BR","CDB","MCI","NEY","PAL"],"p":"2015–atual"},{"n":"Raphinha","t":["ATA","BAR","NEY"],"p":"2015–atual"},{"n":"Alisson","t":["GOL","INT","NEY","ROM","UCL"],"p":"2013–atual"},{"n":"Ederson","t":["BEN","GOL","MCI","NEY","UCL"],"p":"2012–atual"},{"n":"Marquinhos","t":["COR","LIB","MSG","NEY","PSG","ROM","UCL","ZAG"],"p":"2012–atual"},{"n":"Éder Militão","t":["NEY","POR","RMA","SAO","UCL","ZAG"],"p":"2016–atual"},{"n":"Gabriel Magalhães","t":["ARS","NEY","ZAG"],"p":"2016–atual"},{"n":"Bruno Guimarães","t":["CDB","MEI","NEY"],"p":"2015–atual"},{"n":"Richarlison","t":["ATA","FLU","NEY"],"p":"2015–atual"}];
+function icone(k){const[,a,b,t]=C[k];if(!b)return`<i aria-hidden="true">${a}</i>`;
+const d={v:'M17 8h5v36h-5zM27 8h5v36h-5z',h:'M13 15h22v7H13zM13 30h22v7H13z',d:'M13 8h8l14 30v6h-6L13 12z',f:'M13 19h22v8H13z'}[t]||'';
+return`<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="${a}" d="M15 5h18l13 8-5 10-6-3v24H13V20l-6 3-5-10z"/><path fill="${b}" d="${d}"/><path fill="none" stroke="#555" stroke-width="2" d="M15 5h18l13 8-5 10-6-3v24H13V20l-6 3-5-10z"/></svg>`}
+const $=id=>document.getElementById(id);
+const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+let casas,fila,feitas,usados,coringa,fim,cronometro,relogio,facil;
+// mantém na fila um jogador diferente para cada casa aberta
+function garantir(){const dono=new Map();
+const busca=(c,visto)=>fila.some(p=>{if(!p.t.includes(c)||visto.has(p))return false;visto.add(p);if(!dono.has(p)||busca(dono.get(p),visto)){dono.set(p,c);return true}return false});
+for(const c of casas){if(feitas.has(c)||busca(c,new Set()))continue;
+const novo=mix(J).find(p=>p.t.includes(c)&&!usados.has(p)&&!fila.includes(p))||{...mix(J.filter(p=>p.t.includes(c)))[0]};
+const vagas=fila.map((p,i)=>i).filter(i=>!dono.has(fila[i]));
+if(vagas.length){fila[mix(vagas)[0]]=novo;dono.set(novo,c)}}}
+function contar(){clearInterval(relogio);$('barra').style.width='0';
+if(!cronometro||fim)return;const limite=Date.now()+10000;
+const tique=()=>{const r=Math.max(0,limite-Date.now());$('barra').style.width=r/100+'%';
+if(!r){clearInterval(relogio);const p=sair();$('msg').textContent=`Tempo esgotado! Você perdeu ${p.n}.`;mostrar()}};
+tique();relogio=setInterval(tique,50)}
+const sair=()=>fila.shift();
+function novo(){casas=mix(Object.keys(C)).slice(0,16);fila=mix(J).slice(0,32);feitas=new Set();usados=new Set();coringa=true;fim=false;
+// no Normal, monta uma única lista completável e sem nomes repetidos
+if(!facil){do{casas=mix(Object.keys(C)).slice(0,16);fila=mix(J).slice(0,32);garantir()}while(new Set(fila.map(p=>p.n)).size<fila.length)}
+$('grade').innerHTML=casas.map(k=>`<button class="casa" data-k="${k}"><b>${icone(k)}<span>${C[k][0]}</span></b></button>`).join('');
+$('msg').textContent='Toque na casa que combina com o jogador. Errou, perde o próximo também.';
+mostrar()}
+function mostrar(){const venceu=feitas.size===16;fim=venceu||!fila.length;
+if(!fim&&facil)garantir();
+$('nome').textContent=venceu?'Bingo!':fim?'Fim de jogo':fila[0].n;
+$('periodo').textContent=!fim&&fila[0].p?`(${fila[0].p})`:'';
+$('resta').textContent=fim?`${feitas.size} de 16 casas`:`${fila.length} restantes`;
+$('pular').disabled=fim;$('coringa').disabled=fim||!coringa;contar()}
+function marcar(el,p){feitas.add(el.dataset.k);usados.add(p);el.classList.add('ok');el.disabled=true;el.querySelector('span').textContent=p.n}
+$('grade').onclick=e=>{const el=e.target.closest('.casa');if(!el||fim||el.disabled)return;const p=sair();
+if(p.t.includes(el.dataset.k)){marcar(el,p);$('msg').textContent=`Certo! ${p.n}: ${C[el.dataset.k][0]}.`}
+else{const perdido=sair();el.classList.add('erro');setTimeout(()=>el.classList.remove('erro'),700);
+$('msg').textContent=`${p.n} não vale para ${C[el.dataset.k][0]}.`+(perdido?` Você também perdeu ${perdido.n}.`:'')}mostrar()};
+$('pular').onclick=()=>{sair();$('msg').textContent='Jogador pulado.';mostrar()};
+$('coringa').onclick=()=>{if(fim||!coringa)return;coringa=false;$('coringa').disabled=true;const p=fila[0];
+const alvo=[...document.querySelectorAll('.casa:not(.ok)')].filter(el=>p.t.includes(el.dataset.k));
+if(!alvo.length){$('msg').textContent=`${p.n} não serve em nenhuma casa livre. Você perdeu o coringa.`;return}
+alvo.forEach(el=>marcar(el,p));sair();$('msg').textContent=`Coringa: ${alvo.length} casa(s) com ${p.n}.`;mostrar()};
+function tela(j){$('inicio').hidden=j;$('tela').hidden=!j}
+function comecar(t){cronometro=t;facil=$('facil').checked;tela(true);novo()}
+function inicio(){clearInterval(relogio);tela(false)}
+$('novo').onclick=inicio;$('abrir-bingo').onclick=()=>$('pop-bingo').showModal();$('ir-bingo').onclick=()=>{$('pop-bingo').close();comecar($('com-tempo').checked)};inicio();
+// Campo Minado
+const FRASE={COPA:'ganhou a Copa do Mundo',LIB:'ganhou a Libertadores',UCL:'ganhou a Champions League',BOLA:'ganhou a Bola de Ouro',BR:'foi campeão brasileiro',SP:'foi campeão paulista',RJ:'foi campeão carioca',CDB:'ganhou a Copa do Brasil',
+TELE:'foi treinado por Telê Santana',FEL:'foi treinado por Felipão',MUR:'foi treinado por Muricy',LUX:'foi treinado por Luxemburgo',PELE:'jogou com Pelé',R9:'jogou com Ronaldo Fenômeno',NEY:'jogou com Neymar',MSG:'jogou com Messi',CR7:'jogou com Cristiano Ronaldo',
+GOL:'é goleiro',ZAG:'é zagueiro',LAT:'é lateral',MEI:'é meia ou volante',ATA:'é atacante'};
+const frase=k=>FRASE[k]||`jogou no ${C[k][0]}`;
+const PARES=Object.keys(C).flatMap((a,i,ks)=>ks.slice(i+1).map(b=>[a,b])).filter(([a,b])=>J.filter(p=>p.t.includes(a)&&p.t.includes(b)).length>=8);
+let par,certos;
+function campo(){const antigo=String(par);do{par=mix(PARES)[0]}while(String(par)===antigo&&PARES.length>1);
+const serve=p=>par.every(k=>p.t.includes(k));
+certos=mix(J.filter(serve)).slice(0,8);
+// iscas: metade atende a um dos temas, para dificultar
+const quase=mix(J.filter(p=>!serve(p)&&par.some(k=>p.t.includes(k)))).slice(0,4);
+const resto=mix(J.filter(p=>!serve(p)&&!quase.includes(p))).slice(0,8-quase.length);
+const lista=mix([...certos,...quase,...resto]);
+const titulo=`${frase(par[0])} e ${frase(par[1])}`;$('tema').textContent=titulo[0].toUpperCase()+titulo.slice(1);
+$('info').textContent='Marque todas as respostas certas e clique em Detonar';
+$('minas').textContent='??';$('marcados').textContent='00';$('detonar').disabled=false;$('detonar').textContent='DETONAR';
+$('minas-grade').replaceChildren(...lista.map(p=>{const b=document.createElement('button');b.className='mina';b.textContent=p.n;b.jogador=p;b.setAttribute('aria-pressed','false');
+b.onclick=()=>{b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');$('marcados').textContent=String(document.querySelectorAll('.mina[aria-pressed=true]').length).padStart(2,'0')};return b}))}
+$('detonar').onclick=()=>{let ok=0,faltou=0,erro=0;
+document.querySelectorAll('.mina').forEach(b=>{const certo=certos.includes(b.jogador),marcou=b.getAttribute('aria-pressed')==='true';
+const [cls,icone]=certo?(marcou?(ok++,['certo','😎']):(faltou++,['perdido','💣'])):(marcou?(erro++,['errado','💥']):['','']);
+if(cls)b.classList.add(cls);b.disabled=true;const s=document.createElement('small');s.textContent=`${icone} ${b.jogador.p}`;b.append(s)});
+$('minas').textContent='08';$('detonar').disabled=true;$('detonar').textContent=ok===8&&!erro?'😎':'😵';
+$('info').textContent=`${ok} certos · ${faltou} faltaram · ${erro} errados`};
+$('abrir-minado').onclick=()=>$('pop-minado').showModal();
+$('ir-minado').onclick=()=>{$('pop-minado').close();$('inicio').hidden=true;$('campo').hidden=false;campo()};
+$('outro').onclick=campo;
+$('voltar').onclick=()=>{$('campo').hidden=true;$('inicio').hidden=false};
+</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script>
+</body>
+</html>

@@ -1,4 +1,4 @@
-const V='futbr-v2',BASE=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png'];
+const V='futbr-v3',BASE=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(V).then(c=>c.addAll(BASE)))});
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
 // rede primeiro, para receber atualizações; sem internet, usa a cópia salva

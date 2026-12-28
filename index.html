@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#086d75">
 <link rel="icon" href="icon-192.png">
 <meta name="claude:search" content="Dois jogos sobre futebol brasileiro: um bingo 4x4, em que cada jogador vai para uma categoria, e um campo minado, em que se marcam os jogadores que atendem a dois temas e se clica em Detonar.">
-<link href="https://fonts.googleapis.com/css2?family=Jost:wght@500;700&family=Jersey+10&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@500;700&family=Jersey+10&family=Oswald:wght@500;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}[hidden]{display:none!important}
@@ -16,8 +16,6 @@ body{margin:0;background:#1b1b1b;color:#fff;font:500 15px Jost,Futura,sans-serif
 main{max-width:600px;margin:auto;padding:16px 8px}
 button{font:inherit;cursor:pointer;border:0;color:inherit}
 button:focus-visible{outline:3px solid #fff;outline-offset:-3px}
-#inicio{text-align:center}
-#inicio button{display:block;width:100%;margin:12px 0;padding:18px;border-radius:12px;background:#086d75;font-size:20px}
 #jogo{border-radius:12px;overflow:hidden}
 header{background:#086d75;display:flex;justify-content:space-between;gap:10px;padding:20px 24px 22px;position:relative;min-height:150px}
 #nome{font-size:clamp(24px,7vw,40px);font-weight:700;line-height:1.15}
@@ -57,24 +55,48 @@ dialog h2{margin:0 0 8px;font-size:22px}dialog ul{padding-left:20px}dialog li{ma
 fieldset{border:1px solid #ffffff66;border-radius:8px;margin:0 0 10px}fieldset label{display:block;padding:6px 0}
 dialog form{display:flex;justify-content:space-between;margin-top:12px}
 dialog form button{background:#0004;border-radius:8px;padding:10px 20px}dialog form .ir{background:#d9ff5a;color:#111;font-weight:700}
+#inicio{background:#efe9da;color:#17201c;padding:24px 20px;border-top:10px solid #f2c12e}
+.topo{border-bottom:3px solid #17201c;padding-bottom:10px}
+#hoje{font-size:14px}
+#inicio h1{font:700 clamp(46px,14vw,78px)/1.12 Oswald,Impact,sans-serif;text-transform:uppercase;margin:4px 0 0;color:#0f5b3a}
+.sub{margin:12px 0 4px}
+.jogo{display:flex;width:100%;justify-content:space-between;align-items:center;gap:12px;text-align:left;background:none;border-bottom:1px solid #17201c;padding:16px 0}
+.jogo:hover strong{text-decoration:underline}
+.jogo strong{display:block;font:500 30px/1.3 Oswald,sans-serif;text-transform:uppercase}
+.jogo em{font-style:normal;font-weight:700;border:2px solid;padding:4px 10px;white-space:nowrap}
+.jogo:disabled{opacity:.55}
+#inicio h2{font:500 20px Oswald,sans-serif;text-transform:uppercase;margin:28px 0 8px}
+dl{display:flex;gap:32px;margin:0}dt{font-size:13px}dd{margin:0;font:700 34px Oswald,sans-serif}
+#hist{list-style:none;padding:0;margin:8px 0}#hist li{display:flex;justify-content:space-between;border-top:1px solid #17201c33;padding:5px 0}
+.livre{display:block;border-top:3px solid #17201c;margin-top:20px;padding-top:12px;font-size:14px}
+#fim{text-align:center;border-top:10px solid #f2c12e;background:#0f5b3a}
+#fim.derrota{border-color:#111;background:#8c2432}
+#fim h2{font:700 54px/1.3 Oswald,sans-serif;text-transform:uppercase}
 </style>
 </head>
 <body>
 <main>
 <div id="inicio">
-<h1>Futebol Brasileiro</h1>
-<p>Qual jogo você quer jogar?</p>
-<button id="abrir-bingo">⚽ Bingo</button>
-<button id="abrir-minado">💣 Campo Minado</button>
+<div class="topo"><span id="hoje"></span><h1>Futebol<br>Brasileiro</h1></div>
+<p class="sub" id="chamada"></p>
+<button class="jogo" id="abrir-bingo"><span><strong>Bingo</strong><small>16 casas, um jogador de cada vez</small></span><em id="st-bingo"></em></button>
+<button class="jogo" id="abrir-minado"><span><strong>Campo Minado</strong><small>Dois temas, oito respostas certas</small></span><em id="st-minado"></em></button>
+<h2>Seu retrospecto</h2>
+<dl><div><dt>Vitórias</dt><dd id="v">0</dd></div><div><dt>Derrotas</dt><dd id="d">0</dd></div><div><dt>Sequência</dt><dd id="seq">0</dd></div></dl>
+<ol id="hist"></ol>
+<label class="livre"><input type="checkbox" id="livre"> Jogar sem limite diário (modo de teste, não conta no retrospecto)</label>
 </div>
+<dialog id="fim" aria-labelledby="fim-t"><h2 id="fim-t"></h2><p id="fim-p"></p>
+<form method="dialog"><button>Ver o tabuleiro</button><button type="button" class="ir" id="fim-menu">Menu</button></form></dialog>
 <dialog id="pop-bingo" aria-labelledby="t-bingo">
 <h2 id="t-bingo">Como jogar o Bingo</h2>
 <ul><li>Coloque cada jogador em uma casa que combine com ele, até completar as 16.</li>
 <li>Errou? Você também perde o próximo jogador.</li>
+<li>No desafio diário, começar já conta: sair no meio vale como derrota.</li>
 <li>O coringa marca todas as casas válidas. Se não houver nenhuma, você o perde.</li></ul>
 <fieldset><legend>Dificuldade</legend>
-<label><input type="radio" name="modo" id="facil" checked> Fácil: a lista se adapta para você completar</label>
-<label><input type="radio" name="modo"> Normal: lista fixa, sem adaptação</label></fieldset>
+<label><input type="radio" name="modo" id="facil"> Fácil: a lista se adapta para você completar</label>
+<label><input type="radio" name="modo" checked> Normal: lista fixa, sem adaptação</label></fieldset>
 <fieldset><legend>Tempo</legend>
 <label><input type="radio" name="tempo" id="com-tempo" checked> 10 segundos por jogador</label>
 <label><input type="radio" name="tempo"> Sem cronômetro</label></fieldset>
@@ -84,10 +106,10 @@ dialog form button{background:#0004;border-radius:8px;padding:10px 20px}dialog f
 <h2 id="t-minado">Como jogar o Campo Minado</h2>
 <ul><li>O jogo sorteia dois temas. Só vale o jogador que atende aos dois.</li>
 <li>Dos 16 jogadores do campo, 8 são respostas certas.</li>
-<li>Marque todos que achar certos e clique em Detonar para ver acertos e erros.</li></ul>
+<li>No desafio diário, começar já conta: sair no meio vale como derrota.</li><li>Marque todos que achar certos e clique em Detonar para ver acertos e erros.</li></ul>
 <form method="dialog"><button>Voltar</button><button type="button" class="ir" id="ir-minado">Começar</button></form>
 </dialog>
-<div id="tela">
+<div id="tela" hidden>
 <div id="jogo">
 <header>
 <div><div aria-live="polite"><span id="nome"></span><span id="periodo"></span></div><button id="coringa">Coringa</button></div>
@@ -129,7 +151,8 @@ function icone(k){const[,a,b,t]=C[k];if(!b)return`<i aria-hidden="true">${a}</i>
 const d={v:'M17 8h5v36h-5zM27 8h5v36h-5z',h:'M13 15h22v7H13zM13 30h22v7H13z',d:'M13 8h8l14 30v6h-6L13 12z',f:'M13 19h22v8H13z'}[t]||'';
 return`<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="${a}" d="M15 5h18l13 8-5 10-6-3v24H13V20l-6 3-5-10z"/><path fill="${b}" d="${d}"/><path fill="none" stroke="#555" stroke-width="2" d="M15 5h18l13 8-5 10-6-3v24H13V20l-6 3-5-10z"/></svg>`}
 const $=id=>document.getElementById(id);
-const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+let rnd=Math.random;
+const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 let casas,fila,feitas,usados,coringa,fim,cronometro,relogio,facil;
 // mantém na fila um jogador diferente para cada casa aberta
 function garantir(){const dono=new Map();
@@ -152,6 +175,7 @@ $('msg').textContent='Toque na casa que combina com o jogador. Errou, perde o pr
 mostrar()}
 function mostrar(){const venceu=feitas.size===16;fim=venceu||!fila.length;
 if(!fim&&facil)garantir();
+if(fim)setTimeout(()=>encerrar('bingo',venceu,`${feitas.size} de 16 casas preenchidas.`),400);
 $('nome').textContent=venceu?'Bingo!':fim?'Fim de jogo':fila[0].n;
 $('periodo').textContent=!fim&&fila[0].p?`(${fila[0].p})`:'';
 $('resta').textContent=fim?`${feitas.size} de 16 casas`:`${fila.length} restantes`;
@@ -168,8 +192,8 @@ if(!alvo.length){$('msg').textContent=`${p.n} não serve em nenhuma casa livre. 
 alvo.forEach(el=>marcar(el,p));sair();$('msg').textContent=`Coringa: ${alvo.length} casa(s) com ${p.n}.`;mostrar()};
 function tela(j){$('inicio').hidden=j;$('tela').hidden=!j}
 function comecar(t){cronometro=t;facil=$('facil').checked;tela(true);novo()}
-function inicio(){clearInterval(relogio);tela(false)}
-$('novo').onclick=inicio;$('abrir-bingo').onclick=()=>$('pop-bingo').showModal();$('ir-bingo').onclick=()=>{$('pop-bingo').close();comecar($('com-tempo').checked)};inicio();
+function inicio(){clearInterval(relogio);tela(false);painel()}
+$('novo').onclick=inicio;$('abrir-bingo').onclick=()=>$('pop-bingo').showModal();$('ir-bingo').onclick=()=>{$('pop-bingo').close();preparar('bingo');comecar($('com-tempo').checked)};
 // Campo Minado
 const FRASE={COPA:'ganhou a Copa do Mundo',LIB:'ganhou a Libertadores',UCL:'ganhou a Champions League',BOLA:'ganhou a Bola de Ouro',BR:'foi campeão brasileiro',SP:'foi campeão paulista',RJ:'foi campeão carioca',CDB:'ganhou a Copa do Brasil',
 TELE:'foi treinado por Telê Santana',FEL:'foi treinado por Felipão',MUR:'foi treinado por Muricy',LUX:'foi treinado por Luxemburgo',PELE:'jogou com Pelé',R9:'jogou com Ronaldo Fenômeno',NEY:'jogou com Neymar',MSG:'jogou com Messi',CR7:'jogou com Cristiano Ronaldo',
@@ -194,11 +218,38 @@ document.querySelectorAll('.mina').forEach(b=>{const certo=certos.includes(b.jog
 const [cls,icone]=certo?(marcou?(ok++,['certo','😎']):(faltou++,['perdido','💣'])):(marcou?(erro++,['errado','💥']):['','']);
 if(cls)b.classList.add(cls);b.disabled=true;const s=document.createElement('small');s.textContent=`${icone} ${b.jogador.p}`;b.append(s)});
 $('minas').textContent='08';$('detonar').disabled=true;$('detonar').textContent=ok===8&&!erro?'😎':'😵';
-$('info').textContent=`${ok} certos · ${faltou} faltaram · ${erro} errados`};
+$('info').textContent=`${ok} certos · ${faltou} faltaram · ${erro} errados`;
+const resumo=$('info').textContent;setTimeout(()=>encerrar('minado',ok===8&&!erro,resumo),1200)};
 $('abrir-minado').onclick=()=>$('pop-minado').showModal();
-$('ir-minado').onclick=()=>{$('pop-minado').close();$('inicio').hidden=true;$('campo').hidden=false;campo()};
+$('ir-minado').onclick=()=>{$('pop-minado').close();preparar('minado');$('outro').hidden=!$('livre').checked;$('inicio').hidden=true;$('campo').hidden=false;campo()};
 $('outro').onclick=campo;
-$('voltar').onclick=()=>{$('campo').hidden=true;$('inicio').hidden=false};
+$('voltar').onclick=()=>{$('campo').hidden=true;$('inicio').hidden=false;painel()};
+// Desafio diário e retrospecto
+const NOMES={bingo:'Bingo',minado:'Campo Minado'};
+const ler=(k,padrao)=>{try{return JSON.parse(localStorage.getItem(k))??padrao}catch{return padrao}};
+const gravar=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+let hist=ler('futbr-hist',[]),partida=null;
+const dia=()=>{const d=new Date();return [d.getFullYear(),d.getMonth()+1,d.getDate()].map(n=>String(n).padStart(2,'0')).join('-')};
+const br=d=>d.split('-').reverse().join('/');
+function semente(s){let a=[...s].reduce((x,c)=>Math.imul(x^c.charCodeAt(0),16777619),2166136261);
+return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t^=t+Math.imul(t^t>>>7,61|t);return((t^t>>>14)>>>0)/4294967296}}
+const jogada=j=>hist.find(x=>x.j===j&&x.d===dia());
+function preparar(j){par=undefined;
+if($('livre').checked){rnd=Math.random;partida=null;return}
+rnd=semente(dia()+j);partida={d:dia(),j,r:'D'};hist.unshift(partida);gravar('futbr-hist',hist)}
+function encerrar(j,venceu,texto){if(partida&&venceu){partida.r='V';gravar('futbr-hist',hist)}
+$('fim').className=venceu?'':'derrota';$('fim-t').textContent=venceu?'Vitória!':'Derrota';
+$('fim-p').textContent=`${NOMES[j]}: ${texto}${partida?' Volte amanhã para um novo desafio.':' Partida de teste.'}`;$('fim').showModal()}
+function painel(){const livre=$('livre').checked;$('hoje').textContent=br(dia());
+$('chamada').textContent=livre?'Modo de teste: jogue quantas vezes quiser.':'Desafio do dia: uma partida de cada jogo.';
+for(const j in NOMES){const f=jogada(j);$('abrir-'+j).disabled=!livre&&!!f;$('st-'+j).textContent=!livre&&f?(f.r==='V'?'Vitória':'Derrota'):'Jogar'}
+const v=hist.filter(x=>x.r==='V').length;$('v').textContent=v;$('d').textContent=hist.length-v;
+const fimSeq=hist.findIndex(x=>x.r!=='V');$('seq').textContent=fimSeq<0?hist.length:fimSeq;
+$('hist').innerHTML=hist.length?hist.map(x=>`<li><span>${br(x.d)} · ${NOMES[x.j]}</span><b>${x.r==='V'?'Vitória':'Derrota'}</b></li>`).slice(0,10).join(''):'<li>Nenhuma partida ainda.</li>'}
+$('livre').checked=ler('futbr-livre',false);
+$('livre').onchange=()=>{gravar('futbr-livre',$('livre').checked);painel()};
+$('fim-menu').onclick=()=>{$('fim').close();$('tela').hidden=true;$('campo').hidden=true;$('inicio').hidden=false;painel()};
+painel();
 </script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script>
 </body>

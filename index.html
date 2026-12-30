@@ -67,6 +67,7 @@ dialog form button{background:#0004;border-radius:8px;padding:10px 20px}dialog f
 .jogo:disabled{opacity:.55}
 #inicio h2{font:500 20px Oswald,sans-serif;text-transform:uppercase;margin:28px 0 8px}
 dl{display:flex;gap:32px;margin:0}dt{font-size:13px}dd{margin:0;font:700 34px Oswald,sans-serif}
+details{margin-top:12px;border-top:1px solid #17201c}summary{cursor:pointer;padding:10px 0;font-weight:700}
 #hist{list-style:none;padding:0;margin:8px 0}#hist li{display:flex;justify-content:space-between;border-top:1px solid #17201c33;padding:5px 0}
 .livre{display:block;border-top:3px solid #17201c;margin-top:20px;padding-top:12px;font-size:14px}
 #fim{text-align:center;border-top:10px solid #f2c12e;background:#0f5b3a}
@@ -117,7 +118,7 @@ dialog form .ir{background:#0f5b3a;border-color:#0f5b3a;color:#fff}
 <div id="novos"></div>
 <h2>Seu retrospecto</h2>
 <dl><div><dt>Vitórias</dt><dd id="v">0</dd></div><div><dt>Derrotas</dt><dd id="d">0</dd></div><div><dt>Sequência</dt><dd id="seq">0</dd></div></dl>
-<ol id="hist"></ol>
+<details><summary>Histórico de partidas</summary><ol id="hist"></ol></details>
 <label class="livre"><input type="checkbox" id="livre"> Jogar sem limite diário (modo de teste, não conta no retrospecto)</label>
 </div>
 <dialog id="fim" aria-labelledby="fim-t"><h2 id="fim-t"></h2><p id="fim-p"></p>
